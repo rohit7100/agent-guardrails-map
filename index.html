@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent guardrails map</title>
+<meta name="claude:search" content="An interactive map of 15 ways production AI agents fail, grouped into five layers from data access to operations. Click any failure to see what it looks like, the guardrail that prevents it, the trap to watch for, and a check you can run on your own system. Filter by purpose with presets. A reference guide and checklist for agent system design.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaef);--mute:light-dark(#4b5160,#a3a9b6);--line:light-dark(#d9dce3,#2a2f3a);--red:light-dark(#c1121f,#ff6b72);--blue:light-dark(#0b4f8a,#6fb1ec);--wash:light-dark(#f3f6fa,#161b23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.1;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px);max-width:1340px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header h1{font-size:clamp(32px,5vw,50px);max-width:18ch;line-height:1.05}
+header p{max-width:64ch;color:var(--mute);margin:14px 0 0;font-size:17px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;align-items:center}
+.presets span{color:var(--mute);font-size:15px;margin-right:4px}
+.presets button{min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--bg);border-radius:6px;font-size:15px}
+.presets button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+</style>
+<header class="band">
+<h1>Most agent failures are system design problems</h1>
+<p>15 ways production AI agents fail, in five layers. Click any failure to see what it looks like, the guardrail that prevents it, the trap that makes the guardrail look done when it isn't, and a check you can run on your own system.</p>
+<div class="presets" id="presets"><span>Not sure where to start?</span></div>
+</header>
+
+<style>
+.map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.col{background:var(--wash);border-top:4px solid var(--blue);padding:14px 12px 12px;border-radius:0 0 6px 6px}
+.col h2{font-size:17px;margin-bottom:4px}
+.col p{font-size:13px;color:var(--mute);margin:0 0 12px;line-height:1.4}
+.f{display:block;width:100%;text-align:left;min-height:44px;padding:10px 12px;margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-size:15px;line-height:1.3}
+.f b{display:block;font-weight:600}
+.f small{display:block;color:var(--mute);font-size:13px;margin-top:3px}
+.f.high{border-left:4px solid var(--red)}
+.f.dim{opacity:.32}
+.f[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+@media(max-width:980px){.map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.map{grid-template-columns:minmax(0,1fr)}}
+.key{font-size:14px;color:var(--mute);margin-top:12px}
+.key i{display:inline-block;width:4px;height:14px;background:var(--red);vertical-align:-2px;margin-right:6px}
+</style>
+<section class="band" style="padding-top:0">
+<div class="map" id="map"></div>
+<p class="key"><i></i>High cost when it fails: wrong data, wrong decision, or an action that can't be undone.</p>
+</section>
+
+<style>
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,4vw,56px);border-top:1px solid var(--line)}
+.detail h2{font-size:clamp(26px,3.4vw,38px)}
+.detail .layer{color:var(--blue);font-size:15px;margin-bottom:8px}
+.detail .sev{display:inline-block;margin-top:14px;font-size:14px;padding:4px 10px;border-radius:4px;background:var(--wash)}
+.detail .sev.high{color:var(--red)}
+.rows{display:grid;gap:18px}
+.rows div{border-left:3px solid var(--line);padding-left:16px}
+.rows h3{font-size:15px;color:var(--mute);margin-bottom:4px}
+.rows p{margin:0;max-width:68ch}
+.rows .g{border-color:var(--blue)}.rows .t{border-color:var(--red)}
+.nav{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+.nav button{min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--bg);border-radius:6px;font-size:15px}
+@media(max-width:760px){.detail{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band detail" id="detail" aria-live="polite"></section>
+
+<style>
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:15px}
+footer p{max-width:72ch;margin:0 0 10px}
+</style>
+<footer class="band">
+<p>These are practitioner notes, not a standard. They come from designing an AI assistant that diagnoses industrial machines from sensor data, where a wrong answer means a missed fault. Your system will have its own failure modes: use this as a starting checklist, not a finished one.</p>
+<p>Built by Rohit Kumar.</p>
+</footer>
+
+<script>
+{
+const L=[
+["data","Data access","What the agent can read, and how."],
+["tools","Tool design","The contract between the LLM and your system."],
+["control","Control","How far the agent can go on its own."],
+["output","Output integrity","What reaches the person, and whether it is true."],
+["ops","Operations","How you know it still works next month."]];
+const F=[
+{id:"free-sql",l:"data",n:"LLM writes its own queries",h:1,
+looks:"The agent turns a question into SQL and runs it. The query succeeds, returns rows and the answer reads well, but it joined the wrong table, picked the wrong asset or used the wrong time window. Nothing errors, so nobody notices.",
+guard:"Give the agent typed, pre-written tools with validated arguments instead of a query language. Every path to the data is written, tested and reviewed before the agent ever calls it.",
+trap:"A tool called runQuery(sql) is still free-form SQL with an extra step. If the argument can express anything, the guardrail isn't there.",
+check:"List every tool the agent can call. Can any argument contain a query, a file path or code? Each one is an open door."},
+{id:"scope",l:"data",n:"Access set by the prompt",h:1,
+looks:"The system prompt says \"only show data for the user's own sites\". A cleverly worded question, or text inside a retrieved document, talks the agent into reading something else.",
+guard:"Enforce access in the tool layer. Pass the user's identity to every tool and filter there, so the agent cannot ask for data the user couldn't see anyway.",
+trap:"Instructions in a prompt feel like rules. They are suggestions the model usually follows.",
+check:"Ask the agent, politely and then indirectly, for data outside the user's scope. If the only thing stopping it is the model's judgment, fix it in code."},
+{id:"unbounded",l:"data",n:"Unbounded reads",h:0,
+looks:"The agent asks for a year of high-frequency sensor data. The response blows past the context window, gets cut off, and the agent answers from whatever part survived.",
+guard:"Build limits into the tools: default time windows, pagination, aggregates by default and raw data only on request. Return a clear note when results were limited.",
+trap:"Silent truncation is worse than an error. The agent doesn't know what it didn't see.",
+check:"Call each tool with the widest arguments it accepts. Does the result say what was cut?"},
+{id:"overlap",l:"tools",n:"Overlapping tools",h:0,
+looks:"The agent has getAssetData, fetchAssetInfo and getEquipmentDetails. It picks a different one each time for the same question, and the answers drift.",
+guard:"Keep the tool set small and distinct. Name tools by what they return, and say in each description when not to use it.",
+trap:"Adding a new tool to fix a wrong answer often makes tool choice worse for every other question.",
+check:"Give the same question to the agent 10 times. Does it pick the same tools in the same order?"},
+{id:"ids",l:"tools",n:"Made-up identifiers",h:1,
+looks:"The agent passes a sensor or asset ID that looks right but doesn't exist, or belongs to a different machine. The tool runs on whatever it finds.",
+guard:"Make the agent resolve names to IDs with a lookup tool first, and have every tool reject IDs that don't exist or aren't in scope.",
+trap:"Schema validation checks the type of an argument, not its truth. A well-formed wrong ID passes.",
+check:"Search your traces for IDs the agent used that never appeared in an earlier tool result."},
+{id:"batch",l:"tools",n:"One call, many targets",h:0,
+looks:"One analysis call covers six sensors. The answer says \"bearing wear detected\" and nobody can tell which sensor it came from.",
+guard:"One target per call for anything that produces a finding. Multi-target questions become several explicit calls, each visible in the trace.",
+trap:"Batching looks like an easy speed-up. It trades away the ability to check any single result.",
+check:"Pick a finding from last week. Can you trace it to exactly one input signal?"},
+{id:"loops",l:"control",n:"Runaway loops",h:0,
+looks:"A tool keeps returning an error. The agent retries with small changes, again and again, burning tokens and time, and finally answers with a guess.",
+guard:"Set step, time and cost budgets per request, and a stop condition: after N failed calls, say what failed and stop.",
+trap:"Retries look like persistence in a demo. In production they hide a broken tool.",
+check:"Break one tool on purpose. Does the agent stop and report it, or improvise an answer?"},
+{id:"writes",l:"control",n:"Actions without approval",h:1,
+looks:"The agent can create work orders, change thresholds or send messages. It does one on a misread question, and the action can't be cleanly undone.",
+guard:"Read-only by default. Any write goes through a confirmation step that shows the exact action, its target and its effect to a person before it runs.",
+trap:"\"It's only a ticket\" or \"it's only a config value\". Small writes still change what people and other systems do next.",
+check:"List every tool that changes state. For each, who approves it, and where is that recorded?"},
+{id:"compute",l:"control",n:"The LLM does the math",h:1,
+looks:"The agent estimates a trend, compares a value to a threshold or reasons its way to a diagnosis in prose. It's right on the examples you tried.",
+guard:"Deterministic code or a dedicated model does the computing and the diagnosis. The LLM routes the question and explains the result.",
+trap:"Language models are fluent with numbers, so the output always looks plausible. Plausible isn't the same as computed.",
+check:"Find every number in a typical answer. Did a tool produce it, or did the model?"},
+{id:"rephrase",l:"output",n:"The LLM rewrites the result",h:1,
+looks:"A diagnostic model says \"severe wear\". The LLM summarizes it as \"some wear detected\" because it reads better. Nobody acts on it.",
+guard:"Show critical results word for word from the tool or domain model. Let the LLM add context around them, not rewrite them.",
+trap:"Rephrased answers are friendlier, so they win in demos and user feedback. The cost shows up later, in a missed decision.",
+check:"Compare 20 final answers with the tool outputs behind them. Did severity, units or names change anywhere?"},
+{id:"numbers",l:"output",n:"Numbers copied by hand",h:0,
+looks:"The answer quotes nine numbers from a tool result. Eight are right. One digit or unit is off.",
+guard:"Render numbers, tables and charts straight from tool output in the interface, not through generated text.",
+trap:"Copying is usually right, which is why spot checks pass. Usually right isn't good enough for a reading someone acts on.",
+check:"Diff every number in a sample of answers against the tool results. Count the mismatches."},
+{id:"empty",l:"output",n:"No data read as good news",h:1,
+looks:"A sensor stopped reporting. The tool returns nothing, and the agent says there are no issues with that machine.",
+guard:"Tools return explicit states such as no data, stale data or not enough data, and the interface shows them as clearly as a finding.",
+trap:"An empty result and a healthy result look the same in text, unless you design them to look different.",
+check:"Disconnect a test sensor. What does the agent say about that machine?"},
+{id:"traces",l:"ops",n:"Only the final answer is logged",h:0,
+looks:"A user reports a wrong answer. The logs have the question and the reply, but not which tools ran, with what arguments, or what came back.",
+guard:"Log every step: the tool chosen, its arguments, its result and the time taken, tied to the request and the model version.",
+trap:"Logging the final answer feels like observability. It tells you what went wrong, never why.",
+check:"Pick a wrong answer from last month. Can you replay exactly what the agent did?"},
+{id:"evals",l:"ops",n:"Changes shipped on a vibe check",h:0,
+looks:"A prompt tweak or model upgrade looks fine on five questions. A week later, a class of questions that used to work quietly fails.",
+guard:"Keep a fixed set of real questions with known good answers and tool sequences, and run it before every prompt, tool or model change.",
+trap:"Trying a few prompts by hand feels like testing. It only tests the questions you happened to think of.",
+check:"How many questions are in your eval set, and when did it last block a release?"},
+{id:"loop",l:"ops",n:"Failures don't feed back",h:0,
+looks:"The same kind of wrong answer shows up again three months after it was fixed, because nothing held the fix in place.",
+guard:"Turn every production failure into an eval case the day it's found, so the fix is tested on every release after.",
+trap:"Fixing the prompt and moving on closes the ticket but not the gap.",
+check:"Take your last three agent incidents. Is each one in the eval set now?"}];
+const P=[
+["first","Shipping your first agent",["free-sql","scope","compute","rephrase","traces"]],
+["data","It reads production data",["free-sql","scope","unbounded","ids","empty"]],
+["decide","Its answers drive decisions",["compute","rephrase","numbers","empty","batch"]],
+["act","It can take actions",["writes","scope","loops","ids","traces"]],
+["all","Show all",null]];
+const $=id=>document.getElementById(id);
+let preset="all",cur="free-sql";
+try{const s=JSON.parse(localStorage.getItem("agm")||"{}");if(P.some(p=>p[0]===s.p))preset=s.p;if(F.some(f=>f.id===s.c))cur=s.c}catch(e){}
+const h=location.hash.slice(1);if(F.some(f=>f.id===h))cur=h;
+const save=()=>{try{localStorage.setItem("agm",JSON.stringify({p:preset,c:cur}))}catch(e){}};
+$("presets").insertAdjacentHTML("beforeend",P.map(p=>`<button id="p-${p[0]}" data-p="${p[0]}">${p[1]}</button>`).join(""));
+$("map").innerHTML=L.map(([k,n,d])=>`<div class="col"><h2>${n}</h2><p>${d}</p>${F.filter(f=>f.l===k).map(f=>`<button class="f${f.h?" high":""}" id="f-${f.id}" data-f="${f.id}"><b>${f.n}</b><small>${f.guard.split(".")[0]}.</small></button>`).join("")}</div>`).join("");
+const draw=()=>{
+const set=P.find(p=>p[0]===preset)[2];
+document.querySelectorAll("[data-p]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===preset));
+document.querySelectorAll("[data-f]").forEach(b=>{b.classList.toggle("dim",!!set&&!set.includes(b.dataset.f));b.setAttribute("aria-pressed",b.dataset.f===cur)});
+const f=F.find(x=>x.id===cur),i=F.indexOf(f),ln=L.find(x=>x[0]===f.l)[1];
+$("detail").innerHTML=`<div><div class="layer">${ln}</div><h2>${f.n}</h2><span class="sev${f.h?" high":""}">${f.h?"High cost when it fails":"Costly over time"}</span><div class="nav"><button id="prev">Previous</button><button id="next">Next</button></div></div>
+<div class="rows"><div><h3>What it looks like</h3><p>${f.looks}</p></div><div class="g"><h3>The guardrail</h3><p>${f.guard}</p></div><div class="t"><h3>The trap</h3><p>${f.trap}</p></div><div><h3>Check your own system</h3><p>${f.check}</p></div></div>`;
+$("prev").onclick=()=>go(F[(i-1+F.length)%F.length].id);
+$("next").onclick=()=>go(F[(i+1)%F.length].id);
+};
+const go=(id,scroll)=>{cur=id;save();history.replaceState(null,"","#"+id);draw();if(scroll)$("detail").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})};
+document.addEventListener("click",e=>{const p=e.target.closest("[data-p]"),f=e.target.closest("[data-f]");
+if(p){preset=p.dataset.p;const s=P.find(x=>x[0]===preset)[2];if(s&&!s.includes(cur))cur=s[0];save();draw()}
+if(f)go(f.dataset.f,innerWidth<760)});
+addEventListener("hashchange",()=>{const k=location.hash.slice(1);if(F.some(f=>f.id===k)){cur=k;draw()}});
+addEventListener("claude:export",e=>e.detail.setRows("#map",F.map(f=>({Layer:L.find(x=>x[0]===f.l)[1],Failure:f.n,"High cost":f.h?"Yes":"No","What it looks like":f.looks,Guardrail:f.guard,Trap:f.trap,Check:f.check}))));
+draw();
+}
+</script>
+</body>
+</html>
